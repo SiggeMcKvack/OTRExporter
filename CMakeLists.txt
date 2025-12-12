@@ -84,7 +84,9 @@ if (NOT TARGET libultraship)
     add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../libultraship ${CMAKE_BINARY_DIR}/libultraship)
 endif()
 
-if (NOT TARGET ZAPD)
+# ZAPD is added by the main CMakeLists.txt - only add it here for standalone builds
+# Check for ZAPDLib (the static library target) since ZAPD executable isn't built on all platforms
+if (NOT TARGET ZAPDLib)
     add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../ZAPDTR/ZAPD ${CMAKE_BINARY_DIR}/ZAPD)
 endif()
 

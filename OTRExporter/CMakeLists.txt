@@ -148,11 +148,31 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 	.
 )
 
-find_package(nlohmann_json REQUIRED)
+# nlohmann_json - check if already available (from FetchContent) or use find_package
+if (NOT TARGET nlohmann_json::nlohmann_json)
+    find_package(nlohmann_json REQUIRED)
+endif()
 target_link_libraries(${PROJECT_NAME} PUBLIC nlohmann_json::nlohmann_json)
 
-find_package(spdlog REQUIRED)
+# spdlog - check if already available (from FetchContent) or use find_package
+if (NOT TARGET spdlog::spdlog)
+    find_package(spdlog REQUIRED)
+endif()
 target_link_libraries(${PROJECT_NAME} PUBLIC spdlog::spdlog)
+
+# libzip - check if already available (from FetchContent) or use find_package
+if (NOT TARGET libzip::zip)
+    find_package(libzip REQUIRED)
+endif()
+target_link_libraries(${PROJECT_NAME} PUBLIC libzip::zip)
+
+# tinyxml2 - check if already available (from FetchContent) or use find_package
+if (NOT TARGET tinyxml2)
+    find_package(tinyxml2 REQUIRED)
+    target_link_libraries(${PROJECT_NAME} PUBLIC tinyxml2::tinyxml2)
+else()
+    target_link_libraries(${PROJECT_NAME} PUBLIC tinyxml2)
+endif()
 
 FetchContent_Declare(
     StormLib

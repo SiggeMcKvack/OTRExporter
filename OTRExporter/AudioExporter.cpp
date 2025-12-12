@@ -175,7 +175,7 @@ void OTRExporter_Audio::WriteEnvData(std::vector<AdsrEnvelope*> envelopes, Binar
 
 void OTRExporter_Audio::WriteEnvData(std::vector<AdsrEnvelope*> envelopes, tinyxml2::XMLElement* xmlDoc) {
     tinyxml2::XMLElement* envs = xmlDoc->InsertNewChildElement("Envelopes");
-    envs->SetAttribute("Count", (uint32_t)envelopes.size());
+    envs->SetAttribute("Count", (unsigned)envelopes.size());
 
     for (auto e : envelopes) {
         tinyxml2::XMLElement* env = envs->InsertNewChildElement("Envelope");
@@ -191,7 +191,7 @@ void OTRExporter_Audio::WriteSoundFontTableXML(ZAudio* audio) {
         tinyxml2::XMLDocument soundFont;
         tinyxml2::XMLElement* root = soundFont.NewElement("SoundFont");
         root->SetAttribute("Version", 0);
-        root->SetAttribute("Num", (uint32_t)i);
+        root->SetAttribute("Num", (unsigned)i);
         root->SetAttribute("Medium", GetMediumStr(audio->soundFontTable[i].medium));
         root->SetAttribute("CachePolicy", GetCachePolicyStr(audio->soundFontTable[i].cachePolicy));
         root->SetAttribute("Data1", audio->soundFontTable[i].data1);
@@ -200,7 +200,7 @@ void OTRExporter_Audio::WriteSoundFontTableXML(ZAudio* audio) {
         soundFont.InsertFirstChild(root);
         
         tinyxml2::XMLElement* drums = root->InsertNewChildElement("Drums");
-        drums->SetAttribute("Count", (uint32_t)audio->soundFontTable[i].drums.size());
+        drums->SetAttribute("Count", (unsigned)audio->soundFontTable[i].drums.size());
 
         for (const auto& d : audio->soundFontTable[i].drums) {
             tinyxml2::XMLElement* drum = drums->InsertNewChildElement("Drum");
@@ -216,7 +216,7 @@ void OTRExporter_Audio::WriteSoundFontTableXML(ZAudio* audio) {
         root->InsertEndChild(drums);
 
         tinyxml2::XMLElement* instruments = root->InsertNewChildElement("Instruments");
-        instruments->SetAttribute("Count", (uint32_t)audio->soundFontTable[i].instruments.size());
+        instruments->SetAttribute("Count", (unsigned)audio->soundFontTable[i].instruments.size());
 
         //for (size_t k = 0; k < audio->soundFontTable[i].instruments.size(); k++) {
         for (const auto i : audio->soundFontTable[i].instruments) {
@@ -237,7 +237,7 @@ void OTRExporter_Audio::WriteSoundFontTableXML(ZAudio* audio) {
         root->InsertEndChild(instruments);
 
         tinyxml2::XMLElement* sfxTbl = root->InsertNewChildElement("SfxTable");
-        sfxTbl->SetAttribute("Count", (uint32_t)audio->soundFontTable[i].soundEffects.size());
+        sfxTbl->SetAttribute("Count", (unsigned)audio->soundFontTable[i].soundEffects.size());
 
         for (const auto s : audio->soundFontTable[i].soundEffects) {
             WriteSoundFontEntry(audio, s, sfxTbl, "Sfx");
@@ -318,10 +318,10 @@ void OTRExporter_Audio::WriteSequenceXML(ZAudio* audio) {
 
         tinyxml2::XMLDocument sequence;
         tinyxml2::XMLElement* root = sequence.NewElement("Sequence");
-        root->SetAttribute("Index", (uint32_t)i);
+        root->SetAttribute("Index", (unsigned)i);
         root->SetAttribute("Medium", GetMediumStr(audio->sequenceTable[i].medium));
         root->SetAttribute("CachePolicy", GetCachePolicyStr(audio->sequenceTable[i].cachePolicy));
-        root->SetAttribute("Size", (uint32_t)seq.size());
+        root->SetAttribute("Size", (unsigned)seq.size());
 
         std::string seqName = OTRExporter_DisplayList::GetPathToRes(
             (ZResource*)(audio), StringHelper::Sprintf("sequencedata/%s_RAW", audio->seqNames[i].c_str()));
@@ -428,9 +428,8 @@ void OTRExporter_Audio::WriteSampleXML(ZAudio* audio) {
 
         WriteSampleEntry(pair.second, root);
 
-        // There is no overload for size_t. MSVC and GCC are fine with `size` being cast
-        // to size_t and passed in, but apple clang is not.
-        root->SetAttribute("Size", (uint64_t)pair.second->data.size());
+        // There is no overload for size_t. Cast to int64_t which tinyxml2 accepts.
+        root->SetAttribute("Size", (int64_t)pair.second->data.size());
         sample.InsertEndChild(root);
         
         std::string sampleDataPath = GetSampleDataStr(audio, pair.second);
